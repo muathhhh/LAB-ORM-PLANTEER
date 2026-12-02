@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
-from .models import Comment, Plant
+from .models import Comment, Country, Plant
 
 
 def make_plant(name="Mint", category=Plant.Category.HERB, is_edible=True):
@@ -46,12 +46,48 @@ class PlantModelTests(TestCase):
         self.assertEqual(Comment.objects.count(), 0)
 
 
+def make_country(name="Saudi Arabia"):
+    """Helper: create a country quickly inside tests."""
+    return Country.objects.create(name=name, flag="flags/test.png")
+
+
+class CountryModelTests(TestCase):
+    def test_str_returns_name(self):
+        self.assertEqual(str(make_country(name="Iraq")), "Iraq")
+
+    def test_many_to_many_works_in_both_directions(self):
+        saudi, iraq = make_country("Saudi Arabia"), make_country("Iraq")
+        palm, mint = make_plant(name="Date Palm"), make_plant(name="Mint")
+        palm.countries.add(saudi, iraq)
+        mint.countries.add(saudi)
+
+        self.assertEqual(set(palm.countries.all()), {saudi, iraq})  # plant -> its countries
+        self.assertEqual(set(saudi.plants.all()), {palm, mint})     # country -> its plants (related_name)
+
+    def test_deleting_country_keeps_its_plants(self):
+        saudi = make_country()
+        palm = make_plant(name="Date Palm")
+        palm.countries.add(saudi)
+
+        saudi.delete()  # only the link is removed, not the plant
+        self.assertTrue(Plant.objects.filter(pk=palm.pk).exists())
+        self.assertEqual(palm.countries.count(), 0)
+
+
 class PlantDetailTests(TestCase):
     def test_detail_page_loads(self):
         plant = make_plant(name="Olive Tree", category=Plant.Category.TREE)
         response = self.client.get(reverse("plants:plant_detail", args=[plant.id]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Olive Tree")
+
+    def test_detail_page_links_to_each_country(self):
+        plant = make_plant(name="Date Palm")
+        saudi = make_country()
+        plant.countries.add(saudi)
+        response = self.client.get(reverse("plants:plant_detail", args=[plant.id]))
+        self.assertContains(response, reverse("plants:country_detail", args=[saudi.id]))
+        self.assertContains(response, "Saudi Arabia")
 
     def test_detail_page_404_for_missing_plant(self):
         response = self.client.get(reverse("plants:plant_detail", args=[999]))
@@ -96,6 +132,23 @@ class PlantCrudTests(TestCase):
         self.assertEqual(response.status_code, 200)  # form shown again with errors
         self.assertEqual(Plant.objects.count(), 0)
         self.assertTrue(response.context["form"].errors)
+
+    def test_add_plant_with_countries(self):
+        saudi, iraq = make_country("Saudi Arabia"), make_country("Iraq")
+        data = self.valid_data(image=make_image_file(), countries=[saudi.id, iraq.id])
+        self.client.post(reverse("plants:plant_create"), data)
+
+        plant = Plant.objects.get(name="Lavender")
+        self.assertEqual(set(plant.countries.all()), {saudi, iraq})
+
+    def test_update_plant_changes_countries(self):
+        saudi, iraq = make_country("Saudi Arabia"), make_country("Iraq")
+        plant = make_plant(name="Lavender")
+        plant.countries.add(saudi)
+
+        data = self.valid_data(countries=[iraq.id])
+        self.client.post(reverse("plants:plant_update", args=[plant.id]), data)
+        self.assertEqual(list(plant.countries.all()), [iraq])
 
     def test_add_plant_requires_image(self):
         self.client.post(reverse("plants:plant_create"), self.valid_data())
@@ -175,6 +228,58 @@ class AllPlantsFilterTests(TestCase):
     def test_no_match_shows_empty_message(self):
         response = self.client.get(self.url, {"category": "flower"})
         self.assertContains(response, "No plants match these filters")
+
+    def test_filter_by_country(self):
+        saudi, greece = make_country("Saudi Arabia"), make_country("Greece")
+        self.mint.countries.add(saudi, greece)
+        self.olive.countries.add(greece)
+
+        self.assertEqual(self.names(self.client.get(self.url, {"country": saudi.id})), {"Mint"})
+        self.assertEqual(self.names(self.client.get(self.url, {"country": greece.id})), {"Mint", "Olive Tree"})
+
+    def test_country_filter_works_with_other_filters(self):
+        greece = make_country("Greece")
+        self.olive.countries.add(greece)
+        self.neem.countries.add(greece)
+        response = self.client.get(self.url, {"country": greece.id, "is_edible": "no"})
+        self.assertEqual(self.names(response), {"Neem Tree"})
+
+    def test_selected_country_is_kept_in_the_form(self):
+        saudi = make_country()
+        response = self.client.get(self.url, {"country": saudi.id})
+        self.assertContains(response, f'<option value="{saudi.id}" selected>Saudi Arabia</option>')
+
+    def test_invalid_country_value_is_ignored(self):
+        response = self.client.get(self.url, {"country": "abc"})
+        self.assertEqual(len(response.context["plants"]), 3)
+
+
+class CountryDetailTests(TestCase):
+    def test_country_page_lists_only_its_native_plants(self):
+        saudi = make_country()
+        palm, orchid = make_plant(name="Date Palm"), make_plant(name="Moth Orchid")
+        palm.countries.add(saudi)
+
+        response = self.client.get(reverse("plants:country_detail", args=[saudi.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Saudi Arabia")
+        self.assertEqual(list(response.context["plants"]), [palm])
+        self.assertNotContains(response, orchid.name)
+
+    def test_country_page_uses_shared_plant_card(self):
+        saudi = make_country()
+        make_plant(name="Date Palm").countries.add(saudi)
+        response = self.client.get(reverse("plants:country_detail", args=[saudi.id]))
+        self.assertTemplateUsed(response, "partials/plant_card.html")
+
+    def test_country_without_plants_shows_message(self):
+        saudi = make_country()
+        response = self.client.get(reverse("plants:country_detail", args=[saudi.id]))
+        self.assertContains(response, "No plants from Saudi Arabia yet")
+
+    def test_missing_country_returns_404(self):
+        response = self.client.get(reverse("plants:country_detail", args=[999]))
+        self.assertEqual(response.status_code, 404)
 
 
 class SearchTests(TestCase):

@@ -11,10 +11,12 @@ Visitors can browse real plants, filter and search them, add, edit and delete pl
 - **Search page** by name and description using `Q` objects and `icontains`.
 - **Comments:** visitors add comments on the plant detail page (no login), newest first.
 - **Related plants** from the same category, excluding the current plant.
+- **Native countries:** a `Country` model (name, flag) linked to plants with a `ManyToManyField`. Filter All Plants by country, and click a country on the plant page to see all plants native to it.
+- One shared plant card (`partials/plant_card.html`) used on every page with `{% include %}`.
 - **Browse by category** on the home page with plant counts (`annotate` + `Count`).
 - **Contact Us** form and **Messages** page (bonus).
 - Template inheritance (`base.html` + partials), responsive design and a custom 404 page.
-- 54 automated tests.
+- 68 automated tests.
 
 ## Pages
 
@@ -27,6 +29,7 @@ Visitors can browse real plants, filter and search them, add, edit and delete pl
 | Update Plant | `/plants/<plant_id>/update/` |
 | Delete Plant | `/plants/<plant_id>/delete/` |
 | Search | `/plants/search/` |
+| Plants of a Country | `/plants/countries/<country_id>/` |
 | Contact Us | `/contact/` |
 | Contact Messages | `/contact/messages/` |
 
@@ -39,7 +42,7 @@ py -m venv venv
 source venv/Scripts/activate
 python -m pip install -r requirements.txt
 python manage.py migrate
-python manage.py loaddata plants
+python manage.py loaddata countries plants
 python manage.py runserver
 ```
 
