@@ -9,7 +9,8 @@
       "image": "plants/date-palm.jpg",
       "category": "tree",
       "is_edible": true,
-      "created_at": "2026-11-01T09:00:00Z"
+      "created_at": "2026-11-01T09:00:00Z",
+      "countries": [22, 10, 12, 28, 18, 5]
     }
   },
   {
@@ -22,7 +23,8 @@
       "image": "plants/olive-tree.jpg",
       "category": "tree",
       "is_edible": true,
-      "created_at": "2026-11-01T10:00:00Z"
+      "created_at": "2026-11-01T10:00:00Z",
+      "countries": [6, 11, 24, 27, 26, 13]
     }
   },
   {
@@ -35,7 +37,8 @@
       "image": "plants/neem-tree.jpg",
       "category": "tree",
       "is_edible": false,
-      "created_at": "2026-11-01T11:00:00Z"
+      "created_at": "2026-11-01T11:00:00Z",
+      "countries": [7, 19, 2, 16]
     }
   },
   {
@@ -48,7 +51,8 @@
       "image": "plants/mango.jpg",
       "category": "fruit",
       "is_edible": true,
-      "created_at": "2026-11-01T12:00:00Z"
+      "created_at": "2026-11-01T12:00:00Z",
+      "countries": [7, 2, 16]
     }
   },
   {
@@ -61,7 +65,8 @@
       "image": "plants/pomegranate.jpg",
       "category": "fruit",
       "is_edible": true,
-      "created_at": "2026-11-01T13:00:00Z"
+      "created_at": "2026-11-01T13:00:00Z",
+      "countries": [9, 1, 19, 7]
     }
   },
   {
@@ -74,7 +79,8 @@
       "image": "plants/watermelon.jpg",
       "category": "fruit",
       "is_edible": true,
-      "created_at": "2026-11-01T14:00:00Z"
+      "created_at": "2026-11-01T14:00:00Z",
+      "countries": [25, 5]
     }
   },
   {
@@ -87,7 +93,8 @@
       "image": "plants/tomato.jpg",
       "category": "vegetable",
       "is_edible": true,
-      "created_at": "2026-11-01T15:00:00Z"
+      "created_at": "2026-11-01T15:00:00Z",
+      "countries": [20, 4]
     }
   },
   {
@@ -100,7 +107,8 @@
       "image": "plants/carrot.jpg",
       "category": "vegetable",
       "is_edible": true,
-      "created_at": "2026-11-01T16:00:00Z"
+      "created_at": "2026-11-01T16:00:00Z",
+      "countries": [1, 9]
     }
   },
   {
@@ -113,7 +121,8 @@
       "image": "plants/mint.jpg",
       "category": "herb",
       "is_edible": true,
-      "created_at": "2026-11-01T17:00:00Z"
+      "created_at": "2026-11-01T17:00:00Z",
+      "countries": [22, 27, 6, 9]
     }
   },
   {
@@ -126,7 +135,8 @@
       "image": "plants/basil.jpg",
       "category": "herb",
       "is_edible": true,
-      "created_at": "2026-11-01T18:00:00Z"
+      "created_at": "2026-11-01T18:00:00Z",
+      "countries": [7, 9]
     }
   },
   {
@@ -139,7 +149,8 @@
       "image": "plants/taif-rose.jpg",
       "category": "flower",
       "is_edible": true,
-      "created_at": "2026-11-01T19:00:00Z"
+      "created_at": "2026-11-01T19:00:00Z",
+      "countries": [26, 9, 27]
     }
   },
   {
@@ -152,7 +163,8 @@
       "image": "plants/moth-orchid.jpg",
       "category": "flower",
       "is_edible": false,
-      "created_at": "2026-11-01T20:00:00Z"
+      "created_at": "2026-11-01T20:00:00Z",
+      "countries": [8, 21, 14]
     }
   },
   {
@@ -165,7 +177,8 @@
       "image": "plants/jade-plant.jpg",
       "category": "succulent",
       "is_edible": false,
-      "created_at": "2026-11-01T21:00:00Z"
+      "created_at": "2026-11-01T21:00:00Z",
+      "countries": [23, 15]
     }
   },
   {
@@ -178,7 +191,8 @@
       "image": "plants/snake-plant.jpg",
       "category": "succulent",
       "is_edible": false,
-      "created_at": "2026-11-01T22:00:00Z"
+      "created_at": "2026-11-01T22:00:00Z",
+      "countries": [17, 3]
     }
   }
 ]
