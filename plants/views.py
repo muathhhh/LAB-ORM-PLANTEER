@@ -82,8 +82,8 @@ def plant_detail_view(request, plant_id):
 
     context = {
         "plant": plant,
-        "comments": plant.comments.all(),
-        "countries": plant.countries.all(),  # forward ManyToMany: this plant's countries  # newest first (Comment.Meta.ordering)
+        "comments": plant.comments.all(),  # newest first (Comment.Meta.ordering)
+        "countries": plant.countries.all(),  # forward ManyToMany: this plant's countries
         "comment_form": comment_form,
         "related_plants": related_plants,
     }

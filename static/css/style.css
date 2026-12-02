@@ -549,6 +549,9 @@ select { appearance: none; background: var(--paper) url("data:image/svg+xml,%3Cs
     .contact-img { margin-top: 1.5rem; }
     .detail { grid-template-columns: 1fr; gap: 2rem; }
     .detail-img { position: static; aspect-ratio: 4 / 3; }
+    /* Three filters + buttons don't fit in one row: buttons move to their own row */
+    .filter-bar { grid-template-columns: repeat(3, 1fr); }
+    .filter-actions { grid-column: 1 / -1; }
 }
 
 @media (max-width: 600px) {
