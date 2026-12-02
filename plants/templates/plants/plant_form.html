@@ -31,6 +31,9 @@
 
         {% include "partials/form_field.html" with field=form.about %}
         {% include "partials/form_field.html" with field=form.used_for %}
+        <div class="countries-field">
+            {% include "partials/form_field.html" with field=form.countries %}
+        </div>
 
         {% if is_update and plant.image %}
             <div class="current-image">

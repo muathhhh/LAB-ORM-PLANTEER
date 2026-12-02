@@ -8,11 +8,13 @@ class PlantForm(forms.ModelForm):
 
     class Meta:
         model = Plant
-        fields = ["name", "category", "is_edible", "about", "used_for", "image"]
+        fields = ["name", "category", "is_edible", "about", "used_for", "countries", "image"]
         labels = {
             "is_edible": "This plant is edible",
             "used_for": "Used for",
+            "countries": "Native to",
         }
+        help_texts = {"countries": "Pick every country this plant is native to."}
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "e.g. Date Palm"}),
             "about": forms.Textarea(attrs={
@@ -23,6 +25,9 @@ class PlantForm(forms.ModelForm):
                 "rows": 3,
                 "placeholder": "e.g. Eaten fresh, used in cooking and medicine",
             }),
+            # Checkboxes are easier to use than a multi-select box (no Ctrl+click needed).
+            # form.save() saves the ManyToMany choices automatically.
+            "countries": forms.CheckboxSelectMultiple,
             # FileInput (not the default ClearableFileInput) so the old photo is kept unless a new one is chosen
             "image": forms.FileInput(attrs={"accept": "image/*"}),
         }
