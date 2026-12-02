@@ -405,7 +405,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
 /* ---------- Filter bar (All Plants) ---------- */
 .filter-bar {
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 1fr 1fr 1fr auto;
     gap: 1rem;
     align-items: end;
     padding: 1.25rem;
@@ -414,6 +414,46 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
     border-radius: var(--radius);
 }
 .filter-actions { display: flex; gap: 0.6rem; }
+
+/* ---------- Countries (flags) ---------- */
+.flag {
+    width: 1.6rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px var(--line);
+}
+.flag-lg { width: 4.5rem; border-radius: 8px; }
+
+.country-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+.country-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem 0.35rem 0.5rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+.country-chip:hover { border-color: var(--moss); background: #f6f9f4; }
+
+.country-head { display: flex; align-items: center; gap: 1.25rem; }
+
+/* Checkbox list in the plant form */
+.countries-field .field > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 0.4rem 1rem;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+}
+.countries-field .field > div label { font-weight: 400; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.countries-field .field > div input[type="checkbox"] { width: 1.05rem; height: 1.05rem; padding: 0; accent-color: var(--moss); }
 
 /* ---------- Pagination ---------- */
 .pagination {

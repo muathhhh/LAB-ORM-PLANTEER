@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from .forms import CommentForm, PlantForm
-from .models import Plant
+from .models import Country, Plant
 
 
 def all_plants_view(request):
@@ -14,6 +14,7 @@ def all_plants_view(request):
     # Read the filters from the URL, e.g. /plants/all/?category=herb&is_edible=yes
     selected_category = request.GET.get("category", "")
     selected_edible = request.GET.get("is_edible", "")
+    selected_country = request.GET.get("country", "")
 
     # Each filter is applied only if it has a valid value, so filters work together
     if selected_category in Plant.Category.values:
@@ -23,6 +24,13 @@ def all_plants_view(request):
         plants = plants.filter(is_edible=True)
     elif selected_edible == "no":
         plants = plants.filter(is_edible=False)
+
+    # Filter through the ManyToMany relation: plants whose countries include this country id.
+    # isdigit() ignores bad values like ?country=abc instead of crashing.
+    if selected_country.isdigit():
+        plants = plants.filter(countries__id=selected_country)
+    else:
+        selected_country = ""
 
     # Show 6 plants per page. get_page() safely handles bad values like ?page=abc or ?page=999
     paginator = Paginator(plants, 6)
@@ -34,7 +42,9 @@ def all_plants_view(request):
         "categories": Plant.Category.choices,
         "selected_category": selected_category,
         "selected_edible": selected_edible,
-        "is_filtered": bool(selected_category or selected_edible),
+        "countries": Country.objects.all(),
+        "selected_country": selected_country,
+        "is_filtered": bool(selected_category or selected_edible or selected_country),
     }
     return render(request, "plants/all_plants.html", context)
 
@@ -72,11 +82,19 @@ def plant_detail_view(request, plant_id):
 
     context = {
         "plant": plant,
-        "comments": plant.comments.all(),  # newest first (Comment.Meta.ordering)
+        "comments": plant.comments.all(),
+        "countries": plant.countries.all(),  # forward ManyToMany: this plant's countries  # newest first (Comment.Meta.ordering)
         "comment_form": comment_form,
         "related_plants": related_plants,
     }
     return render(request, "plants/plant_detail.html", context)
+
+
+def country_detail_view(request, country_id):
+    country = get_object_or_404(Country, pk=country_id)
+    # Reverse ManyToMany thanks to related_name="plants"
+    plants = country.plants.all()
+    return render(request, "plants/country_detail.html", {"country": country, "plants": plants})
 
 
 def plant_create_view(request):

@@ -29,6 +29,17 @@
         </select>
     </div>
 
+    <div class="field">
+        <label for="country">Native to</label>
+        <select name="country" id="country">
+            <option value="">All countries</option>
+            {% for country in countries %}
+                {# country.id is a number and selected_country is text, so convert before comparing #}
+                <option value="{{ country.id }}" {% if country.id|stringformat:"d" == selected_country %}selected{% endif %}>{{ country.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
     <div class="filter-actions">
         <button type="submit" class="btn btn-primary">Apply filters</button>
         {% if is_filtered %}
